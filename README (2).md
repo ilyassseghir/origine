@@ -1,120 +1,249 @@
-# CallSafe - Anti-Betrugs Web App
+SECUREME Backend API
 
-Eine Progressive Web App (PWA) zum Schutz vor Telefonbetrug, speziell entwickelt für Senioren.
+Backend API für die SECUREME Anti-Betrugs App.
+Dieses Backend stellt eine sichere Schnittstelle zwischen Frontend und Datenbank bereit und verwaltet Authentifizierung, Benutzer, Quizze, Trainingsmodule, Meldungen und Telefonnummernprüfungen.
 
-# Funktionen
+Projektübersicht
 
-### 1. **Nummernprüfung (Check)**
-- Eingabe verdächtiger Telefonnummern
-- Farbcodierte Risikoeinschätzung:
-  - 🟡 GELB: Verdächtig gemeldet
-  - 🔴 ROT: Bestätigter Betrug
-- Klare Begründung und Kategorisierung
-- Handlungsempfehlungen
+Das Backend wurde mit Node.js und Express entwickelt und verwendet Supabase als Datenbank.
+Die API ist in mehrere Routenbereiche aufgeteilt und unterstützt sowohl öffentliche als auch geschützte Endpunkte.
+Für geschützte Funktionen werden JWT-Tokens und eine Rollenprüfung für Admins verwendet.
 
-### 2. **Lernbereich (Wissen)**
-- 6 themenspezifische Module:
-  - Enkeltrick
-  - Falsche Polizisten
-  - Schockanrufe
-  - Bank / TAN-Betrug
-  - Tech-Support Betrug
-  - Gewinnspiele
-- Einfache Sprache für Senioren
-- Merksätze & Checklisten
-- Offline verfügbar dank PWA
+Architektur
 
-### 3. **Quiz & Simulationen**
-- 3-5 praxisnahe Fragen pro Thema
-- Sofort-Feedback nach jeder Antwort
-- Realitätsnahe Szenarien
-- Interaktive Lernkontrolle
+Frontend → Backend API → Supabase Datenbank
 
-### 4. **Meldefunktion**
-- Community-Schutz durch Meldungen
-- Einfacher Prozess mit Kategorisierung
-- Verlinkung zu offiziellen Meldestellen (Bundesnetzagentur)
-- Automatische Blacklist-Aktualisierung
+Das Frontend kommuniziert nicht direkt mit der Datenbank, sondern sendet HTTP-Requests an die API.
+Das Backend übernimmt dabei:
 
-### 5. **Admin-Bereich**
-- Statistiken (Prüfungen, Meldungen, Quiz)
-- Datenbankverwaltung (Whitelist/Blacklist)
-- Analytik der Meldungen
-- A/B-Test Vorbereitung für Warntexte
+Authentifizierung
+Validierung
+Rollen- und Rechteprüfung
+Datenbankzugriffe
+Rückgabe strukturierter JSON-Antworten
+Verwendete Technologien
+Node.js
+Express
+Supabase
+JWT (jsonwebtoken)
+Passwort-Hashing mit bcryptjs
+express-validator
+helmet
+cors
+express-rate-limit
+dotenv
+Projektstruktur
+config/
+  supabase.js
 
-### 6. **PWA Features**
-- Installierbar ohne App Store
-- Offline-Nutzung möglich
-- Schnelle Updates
-- Barrierefreie Bedienung
+middleware/
+  auth.js
 
-## Installation & Nutzung
+routes/
+  auth.js
+  numbers.js
+  quiz.js
+  reports.js
+  training.js
+  users.js
+
+server.js
+package.json
+Bedeutung der Dateien
+server.js
+Einstiegspunkt des Backends. Initialisiert Express, Middleware, CORS, Rate-Limiting, Logging und registriert alle API-Routen.
+config/supabase.js
+Erstellt den Supabase-Client und optional einen Admin-Client für privilegierte Operationen.
+middleware/auth.js
+Enthält die JWT-Validierung, Admin-Prüfung und optionale Authentifizierung.
+routes/auth.js
+Registrierung, Login und Abruf des aktuell eingeloggten Benutzers.
+routes/numbers.js
+Prüfung gemeldeter Telefonnummern, Statistik und Admin-Verwaltung gemeldeter Nummern.
+routes/quiz.js
+Abruf, Erstellung, Bearbeitung und Löschung von Quizzen sowie Speicherung von Quiz-Ergebnissen.
+routes/reports.js
+Entgegennahme von Betrugsmeldungen sowie Admin-Zugriff auf Meldungen und Meldungsstatistiken.
+routes/training.js
+Verwaltung von Schulungs- und Lernmodulen.
+routes/users.js
+Admin-Verwaltung der Benutzer und ihrer Rollen sowie Einsicht in Quiz-Ergebnisse einzelner Benutzer.
+Installation
+1. Repository klonen
+git clone <repository-url>
+cd secureme-backend
+2. Abhängigkeiten installieren
+npm install
+
+Die benötigten Pakete sind in package.json definiert.
+
+3. Umgebungsvariablen anlegen
+
+Erstelle eine .env Datei im Root-Verzeichnis:
+
+PORT=3000
+NODE_ENV=development
+FRONTEND_URL=http://localhost:5500
+
+SUPABASE_URL=deine_supabase_url
+SUPABASE_ANON_KEY=dein_supabase_anon_key
+SUPABASE_SERVICE_KEY=dein_supabase_service_key
+
+JWT_SECRET=dein_geheimes_jwt_secret
+JWT_EXPIRES_IN=7d
+
+Die Supabase-Konfiguration erwartet mindestens SUPABASE_URL und SUPABASE_ANON_KEY.
+Ein SUPABASE_SERVICE_KEY kann zusätzlich für privilegierte Admin-Operationen verwendet werden.
+
+4. Server starten
+
+Entwicklungsmodus:
+
+npm run dev
+
+Produktionsmodus:
+
+npm start
+
+Die verfügbaren Scripts sind in package.json definiert.
+
+Sicherheit
+
+Das Backend enthält mehrere Sicherheitsmechanismen:
+
+JWT-Authentifizierung für geschützte Endpunkte
+Admin-Rollenprüfung für Verwaltungsfunktionen
+Passwort-Hashing mit bcrypt
+Helmet für Security-Header
+CORS-Schutz
+Rate Limiting für API-Anfragen
+Auth-Middleware
+
+Das Middleware-Modul bietet:
+
+verifyToken → prüft das JWT
+isAdmin → erlaubt nur Admin-Zugriff
+optionalAuth → verarbeitet optional vorhandene Tokens
+API-Endpunkte
+1. Authentifizierung
+POST /api/auth/register
+
+Registriert einen neuen Benutzer.
+
+Body:
+
+{
+  "email": "user@example.com",
+  "password": "123456",
+  "name": "Max Mustermann"
+}
+POST /api/auth/login
+
+Meldet einen Benutzer an und gibt ein JWT zurück.
+
+Body:
+
+{
+  "email": "user@example.com",
+  "password": "123456"
+}
+GET /api/auth/me
+
+Gibt den aktuell eingeloggten Benutzer zurück.
+Benötigt ein gültiges JWT im Header.
+
+2. Quiz API
+Öffentliche Endpunkte
+GET /api/quiz → Alle veröffentlichten Quizze abrufen
+GET /api/quiz/:id → Einzelnes Quiz abrufen
+Geschützte Endpunkte
+POST /api/quiz → Neues Quiz erstellen (Admin)
+PUT /api/quiz/:id → Quiz bearbeiten (Admin)
+DELETE /api/quiz/:id → Quiz löschen (Admin)
+POST /api/quiz/:id/result → Quiz-Ergebnis speichern (eingeloggte Benutzer)
+GET /api/quiz/:id/results → Quiz-Ergebnisse abrufen (Admin)
+3. Training API
+Öffentliche Endpunkte
+GET /api/training → Alle veröffentlichten Trainingsmodule abrufen
+GET /api/training/:id → Einzelnes Modul abrufen
+Geschützte Endpunkte
+POST /api/training → Neues Trainingsmodul erstellen (Admin)
+PUT /api/training/:id → Trainingsmodul aktualisieren (Admin)
+DELETE /api/training/:id → Trainingsmodul löschen (Admin)
+4. Reports API
+Öffentliche Endpunkte
+POST /api/reports → Neue Betrugsmeldung speichern
+
+Beim Speichern einer Meldung wird zusätzlich die Tabelle numbers aktualisiert oder ein neuer Eintrag erstellt.
+Dadurch wird die gemeldete Telefonnummer automatisch in der Nummernübersicht gepflegt.
+
+Geschützte Endpunkte
+GET /api/reports → Alle Meldungen abrufen (Admin)
+GET /api/reports/stats → Statistik der Meldungen abrufen (Admin)
+DELETE /api/reports/:id → Meldung löschen (Admin)
+5. Numbers API
+Öffentliche Endpunkte
+GET /api/numbers/check/:phone → Telefonnummer auf Meldungen prüfen
+GET /api/numbers/stats → Statistiken zu gemeldeten Nummern abrufen
+Geschützte Endpunkte
+GET /api/numbers → Alle gemeldeten Nummern abrufen (Admin)
+DELETE /api/numbers/:phone → Nummer löschen (Admin)
+6. Users API
+Geschützte Endpunkte
+
+Alle Benutzer-Endpunkte sind nur für Admins zugänglich:
+
+GET /api/users → Alle Benutzer abrufen
+GET /api/users/:id → Einzelnen Benutzer abrufen
+GET /api/users/:id/results → Quiz-Ergebnisse eines Benutzers abrufen
+PUT /api/users/:id/role → Rolle eines Benutzers ändern
+DELETE /api/users/:id → Benutzer löschen
+Datenbanktabellen
+
+Basierend auf den vorhandenen Routen verwendet das Backend mindestens folgende Tabellen in Supabase:
+
+users
+quizzes
+questions
+quiz_results
+training_modules
+reports
+numbers
+Beispiel für Authentifizierung im Frontend
+
+Nach erfolgreichem Login liefert die API ein JWT zurück.
+Dieses Token muss bei geschützten Requests im Header mitgesendet werden:
+
+const response = await fetch('http://localhost:3000/api/users', {
+  method: 'GET',
+  headers: {
+    'Authorization': `Bearer ${token}`
+  }
+});
+
+Die Prüfung erfolgt im Backend über verifyToken.
+
+Health Check
+GET /
+
+Einfacher Test-Endpunkt, um zu prüfen, ob der Server läuft.
+
+Beispielantwort:
+
+{
+  "message": "SECUREME API Server",
+  "version": "1.0.0",
+  "status": "running"
+}
 
 
-### PWA installieren
-
-1. App im Browser öffnen
-2. Bei Erscheinen des Install-Prompts auf "Installieren" klicken
-3. Oder manuell über Browser-Menü → "App installieren"
 
 
-## 🎨 Design-Prinzipien
+Hinweise
+Die API verwendet JSON als Datenformat.
+Einige Routen sind öffentlich, andere nur für eingeloggte Benutzer oder Admins verfügbar.
+Für produktive Nutzung sollten JWT-Secret und Supabase-Keys sicher in .env gespeichert werden.
 
-- **Seniorenfreundlich:**
-  - Große, klare Schriftarten (min. 18px)
-  - Hoher Kontrast
-  - Einfache Navigation
-  - Keine überwältigenden Informationen
+Entwickler
 
-- **Barrierefreiheit:**
-  - Klare Farbcodierung
-  - Große Touch-Targets
-  - Keine Zeitlimits
-  - Einfache Sprache
-
-- **Vertrauen:**
-  - Warme, beruhigende Farben
-  - Klare Statusmeldungen
-  - Keine Panikmache
-  - Positive Verstärkung
-
-
-
-### Datenbank (Simulation)
--Supabase 
-// reports - Meldungen
-
-// numbers - Betrugsnummern
-
-
-
-
-## Datenschutz
-
-- Alle Daten werden lokal gespeichert (LocalStorage)
-- Keine Server-Kommunikation
-- Keine Cookies
-- Keine Tracking-Tools
-- Vollständig offline nutzbar
-
-## Zukünftige Erweiterungen
-
-- [ ] Backend-Integration für echte Datenbank
-- [ ] Push-Benachrichtigungen bei neuen Betrugswellen
-- [ ] Spracherkennung für Anruferkennung
-- [ ] Community-Features
-- [ ] Mehrsprachigkeit
-- [ ] Export von Statistiken
-- [ ] Integration mit Bundesnetzagentur-API
-
-## Entwickler
-Diese App wurde als Studienprojekt entwickelt.
-
-Master IT-Studienprojekt von:
-- Achraf Salem
-- Saad Ahmito
-- Ilyass Seghir
-
-
-
-**Hinweis:** Diese App ersetzt keine offizielle Beratung. Bei Betrugsfällen kontaktieren Sie die Polizei (110) und die Bundesnetzagentur.
+Backend für das Studienprojekt SECUREME / Anti-Betrugs App.
